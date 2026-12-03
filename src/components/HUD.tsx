@@ -22,9 +22,11 @@ import {
   Wind,
   X,
 } from 'lucide-react';
+import { isChristmasSeasonActive } from '../config/seasonalConfig';
 import { MESSAGES, SupportedLang } from '../i18n/translations';
 import { TimeMode } from '../three/SanctuaryScene';
 import { Memorial, UserProfile } from '../types/memorial';
+import { ChristmasGiftIcon } from './ChristmasGiftIcon';
 
 interface HUDProps {
   audioEnabled: boolean;
@@ -156,8 +158,20 @@ export const HUD: React.FC<HUDProps> = ({
               color: 'var(--text-espresso)',
             }}
           >
-            <span className="font-serif-editorial" style={{ fontSize: 'clamp(0.84rem, 2.6vw, 1.05rem)', fontWeight: 600 }}>
-              Jardín Huella Viva
+            <span
+              className="font-serif-editorial"
+              style={{
+                fontSize: 'clamp(0.84rem, 2.6vw, 1.05rem)',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+              }}
+            >
+              {isChristmasSeasonActive() && (
+                <ChristmasGiftIcon giftId="arbolito-navidad" fallbackEmoji="🎄" size={16} />
+              )}
+              <span>Jardín Huella Viva</span>
             </span>
           </button>
 

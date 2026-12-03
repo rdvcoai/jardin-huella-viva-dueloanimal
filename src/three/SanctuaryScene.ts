@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isChristmasSeasonActive } from '../config/seasonalConfig';
 import { Memorial, PlantType } from '../types/memorial';
 import { drawCountryFlagOnCanvas } from '../utils/countryFlag';
 
@@ -154,6 +155,9 @@ export class SanctuaryScene {
     this.buildFieldNightLights();
     this.buildVineGates();
     this.buildMemorialPavilion();
+    if (isChristmasSeasonActive()) {
+      this.buildChristmasSanctuaryDecor();
+    }
     this.buildCentralContemplationCircle();
     this.buildWaterFeatures();
     this.buildPodcastBench();
@@ -1917,6 +1921,142 @@ export class SanctuaryScene {
         this.scene.add(orchid);
       }
     }
+  }
+
+  private buildChristmasSanctuaryDecor(): void {
+    const pineMat = new THREE.MeshStandardMaterial({ color: '#2b6146', roughness: 0.8 });
+    const pineLightMat = new THREE.MeshStandardMaterial({ color: '#3b7a58', roughness: 0.78 });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: '#e6c373',
+      roughness: 0.35,
+      metalness: 0.45,
+      emissive: '#f5d482',
+      emissiveIntensity: 0.25,
+    });
+    const berryMat = new THREE.MeshStandardMaterial({
+      color: '#b84242',
+      roughness: 0.42,
+      emissive: '#8f2c2c',
+      emissiveIntensity: 0.14,
+    });
+    const fairyLightMat = new THREE.MeshStandardMaterial({
+      color: '#fff4d2',
+      emissive: '#ffd985',
+      emissiveIntensity: 0.95,
+      roughness: 0.2,
+    });
+    const potMat = new THREE.MeshStandardMaterial({ color: '#f2ece1', roughness: 0.7 });
+
+    const createWreath = (scale = 1): THREE.Group => {
+      const wreath = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32 * scale, 0.075 * scale, 10, 24), pineMat);
+      wreath.add(ring);
+
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const accent = new THREE.Mesh(
+          new THREE.SphereGeometry(0.036 * scale, 8, 8),
+          i % 2 === 0 ? berryMat : goldMat
+        );
+        accent.position.set(Math.cos(angle) * 0.32 * scale, Math.sin(angle) * 0.32 * scale, 0.06 * scale);
+        wreath.add(accent);
+      }
+
+      const bow = new THREE.Mesh(new THREE.BoxGeometry(0.16 * scale, 0.07 * scale, 0.06 * scale), goldMat);
+      bow.position.set(0, -0.32 * scale, 0.06 * scale);
+      wreath.add(bow);
+      return wreath;
+    };
+
+    // 1. Wreaths on entrance gate pillars (facing approach) & white colonnade columns (facing center)
+    [-2.4, 2.4].forEach((gx) => {
+      const gateWreath = createWreath(1.05);
+      gateWreath.position.set(gx, 3.0, 2.48);
+      this.scene.add(gateWreath);
+    });
+
+    const zCols = [2.0, -5.6, -13.2, -20.8, -28.4, -36.0, -44.0];
+    zCols.forEach((cz) => {
+      [-7.74, 7.74].forEach((cx) => {
+        const colWreath = createWreath(0.95);
+        colWreath.position.set(cx, 3.05, cz);
+        colWreath.rotation.y = cx < 0 ? Math.PI / 2 : -Math.PI / 2;
+        this.scene.add(colWreath);
+      });
+    });
+
+    // 2. Subtle warm pine & fairy-light garlands along front glass top beams and side eaves
+    [-5.5, 5.5].forEach((fx) => {
+      const garland = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 4.9, 10), pineLightMat);
+      garland.rotation.z = Math.PI / 2;
+      garland.position.set(fx, 4.18, 2.04);
+      this.scene.add(garland);
+
+      for (let i = -2; i <= 2; i++) {
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), fairyLightMat);
+        bulb.position.set(fx + i * 1.0, 4.14, 2.09);
+        this.scene.add(bulb);
+      }
+    });
+
+    [-7.78, 7.78].forEach((sx) => {
+      for (let z = 0; z >= -42; z -= 3.8) {
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), fairyLightMat);
+        bulb.position.set(sx, 4.46, z);
+        this.scene.add(bulb);
+      }
+    });
+
+    // 3. Serene, luminous Christmas tree in the front-left sanctuary corner (no path/altar obstruction)
+    const tree = new THREE.Group();
+    tree.position.set(-5.8, 0.14, -2.1);
+
+    const planter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.38, 18), potMat);
+    planter.position.y = 0.19;
+    planter.castShadow = true;
+    tree.add(planter);
+
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.12, 0.4, 10),
+      new THREE.MeshStandardMaterial({ color: '#7d5b40', roughness: 0.85 })
+    );
+    trunk.position.y = 0.5;
+    tree.add(trunk);
+
+    const tiers = [
+      { y: 1.0, r: 0.92, h: 1.05, mat: pineMat },
+      { y: 1.62, r: 0.72, h: 0.9, mat: pineLightMat },
+      { y: 2.18, r: 0.52, h: 0.78, mat: pineMat },
+      { y: 2.66, r: 0.32, h: 0.6, mat: pineLightMat },
+    ];
+    tiers.forEach((tier, tIdx) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 18), tier.mat);
+      cone.position.y = tier.y;
+      cone.castShadow = true;
+      tree.add(cone);
+
+      const count = 6 - tIdx;
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 + tIdx * 0.6;
+        const rad = tier.r * 0.78;
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.048, 8, 8),
+          i % 3 === 0 ? fairyLightMat : i % 3 === 1 ? goldMat : berryMat
+        );
+        orb.position.set(Math.cos(ang) * rad, tier.y - tier.h * 0.25, Math.sin(ang) * rad);
+        tree.add(orb);
+      }
+    });
+
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), goldMat);
+    star.position.y = 3.06;
+    tree.add(star);
+
+    const treeGlow = new THREE.PointLight('#ffe4a0', 0.45, 7, 2);
+    treeGlow.position.set(0, 2.0, 0.5);
+    tree.add(treeGlow);
+
+    this.scene.add(tree);
   }
 
   private buildCentralContemplationCircle(): void {
