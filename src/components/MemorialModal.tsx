@@ -12,7 +12,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { GESTURE_CATEGORIES, GESTURE_OPTIONS } from '../data/gestures';
+import {
+  getActiveGestureCategories,
+  getActiveGestureOptions,
+  GESTURE_OPTIONS,
+} from '../data/gestures';
+import { CHRISTMAS_SEASON_CONFIG, isChristmasSeasonActive } from '../config/seasonalConfig';
 import { PLANT_LABELS } from '../data/initialData';
 import {
   Memorial,
@@ -20,13 +25,16 @@ import {
   PrivacyLevel,
 } from '../types/memorial';
 import { getCountryFlag } from '../utils/countryFlag';
+import { ChristmasGiftIcon } from './ChristmasGiftIcon';
 import { PlantIllustration } from './PlantIllustration';
+import { SeasonalSnowOverlay } from './SeasonalSnowOverlay';
 import { ShareMemorialModal } from './ShareMemorialModal';
 
 interface MemorialModalProps {
   memorial: Memorial;
   isOwner: boolean;
   canAccessBook: boolean;
+  isNightView?: boolean;
   bookCtaLabel?: string;
   onClose: () => void;
   onUpdateMemorial: (updated: Memorial) => void;
@@ -38,6 +46,7 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
   memorial,
   isOwner,
   canAccessBook,
+  isNightView = false,
   bookCtaLabel,
   onClose,
   onUpdateMemorial,
@@ -104,8 +113,15 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
     });
   };
 
+  const christmasActive = isChristmasSeasonActive();
+  const activeCategories = getActiveGestureCategories();
+  const activeGestures = getActiveGestureOptions();
+  const effectiveCategory =
+    gestureCategory === 'temporada' && !christmasActive ? 'luz' : gestureCategory;
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
+      <SeasonalSnowOverlay active={Boolean(isNightView && christmasActive)} />
       <div
         role="dialog"
         aria-modal="true"
@@ -319,11 +335,11 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.65rem' }}>
-            {GESTURE_CATEGORIES.map((cat) => (
+            {activeCategories.map((cat) => (
               <button
                 key={cat.key}
                 type="button"
-                className={gestureCategory === cat.key ? 'btn-primary' : 'btn-secondary'}
+                className={effectiveCategory === cat.key ? 'btn-primary' : 'btn-secondary'}
                 style={{ padding: '0.32rem 0.75rem', fontSize: '0.77rem' }}
                 onClick={() => setGestureCategory(cat.key)}
               >
@@ -332,19 +348,41 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
             ))}
           </div>
 
+          {effectiveCategory === 'temporada' && christmasActive && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                color: '#0d827b',
+                background: 'rgba(6, 173, 162, 0.1)',
+                border: '1px solid rgba(6, 173, 162, 0.25)',
+                borderRadius: '999px',
+                padding: '0.18rem 0.6rem',
+                marginBottom: '0.5rem',
+              }}
+            >
+              <span>{CHRISTMAS_SEASON_CONFIG.label}</span>
+            </div>
+          )}
+
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
-            {GESTURE_OPTIONS.filter((g) => g.category === gestureCategory).map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                className="btn-secondary"
-                style={{ padding: '0.36rem 0.72rem', fontSize: '0.79rem' }}
-                onClick={() => handleSendGesture(g)}
-              >
-                <span>{g.emoji}</span>
-                <span>{g.label}</span>
-              </button>
-            ))}
+            {activeGestures
+              .filter((g) => g.category === effectiveCategory)
+              .map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '0.36rem 0.72rem', fontSize: '0.79rem' }}
+                  onClick={() => handleSendGesture(g)}
+                >
+                  <ChristmasGiftIcon giftId={g.id} fallbackEmoji={g.emoji} />
+                  <span>{g.label}</span>
+                </button>
+              ))}
           </div>
 
           {memorial.sentGestures && memorial.sentGestures.length > 0 && (
@@ -372,7 +410,7 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
                     border: '1px solid var(--border-soft)',
                   }}
                 >
-                  <span>{sg.emoji}</span>
+                  <ChristmasGiftIcon giftId={sg.id} fallbackEmoji={sg.emoji} size={15} />
                   <span>{sg.label}</span>
                 </span>
               ))}

@@ -1,16 +1,19 @@
+import { CHRISTMAS_SEASON_CONFIG, isChristmasSeasonActive } from '../config/seasonalConfig';
+
 export interface GestureOption {
   id: string;
   label: string;
   emoji: string;
   category: 'luz' | 'flores' | 'comida' | 'juguetes' | 'temporada';
+  seasonalTag?: string;
 }
 
-export const GESTURE_CATEGORIES: { key: GestureOption['category']; title: string }[] = [
+export const GESTURE_CATEGORIES: { key: GestureOption['category']; title: string; seasonalTag?: string }[] = [
   { key: 'luz', title: 'Luz y afecto' },
   { key: 'flores', title: 'Flores' },
   { key: 'comida', title: 'Comida y mimos' },
   { key: 'juguetes', title: 'Juguetes y descanso' },
-  { key: 'temporada', title: 'Temporada' },
+  { key: 'temporada', title: 'Especial de Navidad', seasonalTag: CHRISTMAS_SEASON_CONFIG.label },
 ];
 
 export const GESTURE_OPTIONS: GestureOption[] = [
@@ -53,8 +56,43 @@ export const GESTURE_OPTIONS: GestureOption[] = [
   { id: 'camita', label: 'Camita', emoji: '🛏️', category: 'juguetes' },
   { id: 'platico', label: 'Platico', emoji: '🥣', category: 'juguetes' },
 
-  // Temporada
-  { id: 'botica', label: 'Botica de Navidad', emoji: '🧦', category: 'temporada' },
-  { id: 'arbol', label: 'Árbol de Navidad', emoji: '🎄', category: 'temporada' },
-  { id: 'regalo', label: 'Regalo de Navidad', emoji: '🎁', category: 'temporada' },
+  // Temporada navideña (disponible hasta el 6 de enero de 2027 inclusive, America/Bogota)
+  {
+    id: 'corona-navidena',
+    label: 'Corona navideña',
+    emoji: '🌿',
+    category: 'temporada',
+    seasonalTag: CHRISTMAS_SEASON_CONFIG.label,
+  },
+  {
+    id: 'bota-navidena',
+    label: 'Bota navideña',
+    emoji: '🧦',
+    category: 'temporada',
+    seasonalTag: CHRISTMAS_SEASON_CONFIG.label,
+  },
+  {
+    id: 'bastoncito-navideno',
+    label: 'Bastoncito de dulce navideño',
+    emoji: '🍬',
+    category: 'temporada',
+    seasonalTag: CHRISTMAS_SEASON_CONFIG.label,
+  },
+  {
+    id: 'arbolito-navidad',
+    label: 'Arbolito de Navidad',
+    emoji: '🎄',
+    category: 'temporada',
+    seasonalTag: CHRISTMAS_SEASON_CONFIG.label,
+  },
 ];
+
+export function getActiveGestureCategories(now: Date = new Date()) {
+  const christmasActive = isChristmasSeasonActive(now);
+  return GESTURE_CATEGORIES.filter((c) => c.key !== 'temporada' || christmasActive);
+}
+
+export function getActiveGestureOptions(now: Date = new Date()) {
+  const christmasActive = isChristmasSeasonActive(now);
+  return GESTURE_OPTIONS.filter((g) => g.category !== 'temporada' || christmasActive);
+}

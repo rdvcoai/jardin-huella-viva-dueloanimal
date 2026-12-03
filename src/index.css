@@ -195,6 +195,38 @@ select {
   }
 }
 
+@keyframes seasonalSnowFall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+  50% {
+    transform: translate3d(8px, 50dvh, 0);
+  }
+  100% {
+    transform: translate3d(-6px, 104dvh, 0);
+  }
+}
+
+.seasonal-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(226, 244, 248, 0.45) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  animation-name: seasonalSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snow-overlay,
+  .seasonal-snowflake {
+    display: none !important;
+    animation: none !important;
+  }
+}
+
 .animate-gentle-in {
   animation: gentleFadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

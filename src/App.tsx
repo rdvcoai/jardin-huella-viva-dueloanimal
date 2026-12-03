@@ -588,6 +588,7 @@ export const App: React.FC = () => {
             memorial={selectedMemorial}
             isOwner={isMemorialOwner}
             canAccessBook={allowBook}
+            isNightView={timeMode === 'night' || (timeMode === 'auto' && isNightNow)}
             bookCtaLabel={bookCtaLabel}
             onClose={() => setSelectedMemorialId(null)}
             onUpdateMemorial={(updated) => {
