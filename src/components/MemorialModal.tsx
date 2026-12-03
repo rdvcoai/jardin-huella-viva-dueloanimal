@@ -27,7 +27,6 @@ import {
 import { getCountryFlag } from '../utils/countryFlag';
 import { ChristmasGiftIcon } from './ChristmasGiftIcon';
 import { PlantIllustration } from './PlantIllustration';
-import { SeasonalSnowOverlay } from './SeasonalSnowOverlay';
 import { ShareMemorialModal } from './ShareMemorialModal';
 
 interface MemorialModalProps {
@@ -121,15 +120,37 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <SeasonalSnowOverlay active={Boolean(isNightView && christmasActive)} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="memorial-title"
-        className="glass-panel modal-card custom-scroll animate-gentle-in"
-        style={{ maxWidth: '720px' }}
+        className={`glass-panel modal-card custom-scroll animate-gentle-in${christmasActive ? ` memorial-christmas-card${isNightView ? ' is-night' : ''}` : ''}`}
+        style={{ maxWidth: '720px', position: 'relative' }}
         onClick={(e) => e.stopPropagation()}
       >
+        {christmasActive && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.5rem',
+              padding: '0.38rem 0.75rem',
+              marginBottom: '0.85rem',
+              borderRadius: '12px',
+              background: 'linear-gradient(90deg, rgba(47, 107, 79, 0.08) 0%, rgba(212, 170, 93, 0.12) 50%, rgba(186, 74, 74, 0.06) 100%)',
+              border: '1px solid rgba(212, 170, 93, 0.32)',
+              fontSize: '0.76rem',
+              color: '#345e49',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
+              <ChristmasGiftIcon giftId="arbolito-navidad" fallbackEmoji="🎄" size={15} />
+              <span>Memoria de Navidad · Un lugar de luz para recordar con amor</span>
+            </span>
+            <ChristmasGiftIcon giftId="corona-navidena" fallbackEmoji="🌿" size={15} />
+          </div>
+        )}
         {/* Clean Header: Photo + Chosen Plant + Name + Flag + Dates */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
           <div style={{ display: 'flex', gap: '0.9rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -335,17 +356,30 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.65rem' }}>
-            {activeCategories.map((cat) => (
-              <button
-                key={cat.key}
-                type="button"
-                className={effectiveCategory === cat.key ? 'btn-primary' : 'btn-secondary'}
-                style={{ padding: '0.32rem 0.75rem', fontSize: '0.77rem' }}
-                onClick={() => setGestureCategory(cat.key)}
-              >
-                {cat.title}
-              </button>
-            ))}
+            {activeCategories.map((cat) => {
+              const isChristmasTab = cat.key === 'temporada';
+              const isSelected = effectiveCategory === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  className={
+                    isChristmasTab
+                      ? `btn-christmas-tab${isSelected ? ' is-active' : ''}`
+                      : isSelected
+                        ? 'btn-primary'
+                        : 'btn-secondary'
+                  }
+                  style={{ padding: '0.34rem 0.78rem', fontSize: '0.77rem' }}
+                  onClick={() => setGestureCategory(cat.key)}
+                >
+                  {isChristmasTab && (
+                    <ChristmasGiftIcon giftId="arbolito-navidad" fallbackEmoji="🎄" size={14} />
+                  )}
+                  <span>{cat.title}</span>
+                </button>
+              );
+            })}
           </div>
 
           {effectiveCategory === 'temporada' && christmasActive && (
@@ -354,21 +388,36 @@ export const MemorialModal: React.FC<MemorialModalProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.35rem',
-                fontSize: '0.72rem',
+                fontSize: '0.73rem',
                 fontWeight: 600,
-                color: '#0d827b',
-                background: 'rgba(6, 173, 162, 0.1)',
-                border: '1px solid rgba(6, 173, 162, 0.25)',
+                color: '#2c6449',
+                background: 'linear-gradient(90deg, rgba(47, 107, 79, 0.1) 0%, rgba(212, 170, 93, 0.16) 100%)',
+                border: '1px solid rgba(212, 170, 93, 0.42)',
                 borderRadius: '999px',
-                padding: '0.18rem 0.6rem',
-                marginBottom: '0.5rem',
+                padding: '0.2rem 0.65rem',
+                marginBottom: '0.55rem',
               }}
             >
-              <span>{CHRISTMAS_SEASON_CONFIG.label}</span>
+              <ChristmasGiftIcon giftId="corona-navidena" fallbackEmoji="🌿" size={14} />
+              <span>{CHRISTMAS_SEASON_CONFIG.label} · Disponible hasta el 6 de enero</span>
             </div>
           )}
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.4rem',
+              ...(effectiveCategory === 'temporada' && christmasActive
+                ? {
+                    padding: '0.55rem',
+                    borderRadius: '12px',
+                    background: 'rgba(246, 250, 246, 0.85)',
+                    border: '1px solid rgba(212, 170, 93, 0.35)',
+                  }
+                : {}),
+            }}
+          >
             {activeGestures
               .filter((g) => g.category === effectiveCategory)
               .map((g) => (

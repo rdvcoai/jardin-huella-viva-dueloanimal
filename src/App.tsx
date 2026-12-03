@@ -9,8 +9,10 @@ import { HUD } from './components/HUD';
 import { MemorialModal } from './components/MemorialModal';
 import { PodcastBenchWidget } from './components/PodcastBenchWidget';
 import { QuickGuideModal } from './components/QuickGuideModal';
+import { SeasonalSnowOverlay } from './components/SeasonalSnowOverlay';
 import { ServicesAndAboutModal } from './components/ServicesAndAboutModal';
 import { WelcomeGateOverlay } from './components/WelcomeGateOverlay';
+import { isChristmasSeasonActive } from './config/seasonalConfig';
 import { PODCAST_CONFIG } from './config/podcastConfig';
 import { createSuggestedChapters, DEMO_MEMORIALS } from './data/initialData';
 import { detectLanguage, SupportedLang } from './i18n/translations';
@@ -481,6 +483,13 @@ export const App: React.FC = () => {
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      <SeasonalSnowOverlay
+        active={
+          hasEntered &&
+          isChristmasSeasonActive() &&
+          (timeMode === 'night' || (timeMode === 'auto' && isNightNow))
+        }
+      />
 
       {!hasEntered && (
         <WelcomeGateOverlay
